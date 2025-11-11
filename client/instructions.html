@@ -1,0 +1,141 @@
+<!-- Add this inside the gameHUD div in index.html, after the escape-menu -->
+
+<!-- Tutorial Overlay -->
+<div class="tutorial-overlay hidden" id="tutorialOverlay">
+    <div class="tutorial-content">
+        <h2>🎮 HOW TO PLAY</h2>
+        <div class="tutorial-grid">
+            <div class="tutorial-section">
+                <h3>🎯 MOVEMENT</h3>
+                <ul>
+                    <li><kbd>W A S D</kbd> - Move</li>
+                    <li><kbd>SPACE</kbd> - Jump</li>
+                    <li><kbd>SHIFT</kbd> - Sprint</li>
+                    <li><kbd>CTRL</kbd> - Crouch</li>
+                    <li><kbd>MOUSE</kbd> - Look around</li>
+                </ul>
+            </div>
+            <div class="tutorial-section">
+                <h3>🔫 COMBAT</h3>
+                <ul>
+                    <li><kbd>LEFT CLICK</kbd> - Shoot</li>
+                    <li><kbd>RIGHT CLICK</kbd> - Aim (ADS)</li>
+                    <li><kbd>R</kbd> - Reload</li>
+                    <li><kbd>1-5</kbd> - Switch weapons</li>
+                </ul>
+            </div>
+            <div class="tutorial-section">
+                <h3>📊 INTERFACE</h3>
+                <ul>
+                    <li><kbd>TAB</kbd> - Scoreboard (hold)</li>
+                    <li><kbd>ESC</kbd> - Pause menu</li>
+                    <li>Health bar at bottom left</li>
+                    <li>Ammo counter at bottom right</li>
+                    <li>Minimap at top left</li>
+                </ul>
+            </div>
+        </div>
+        <div class="tutorial-footer">
+            <label>
+                <input type="checkbox" id="dontShowAgain"> Don't show this again
+            </label>
+            <button class="btn-primary" id="closeTutorialBtn">START PLAYING!</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.tutorial-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease;
+}
+
+.tutorial-content {
+    background: linear-gradient(135deg, rgba(10, 14, 39, 0.98), rgba(5, 8, 21, 0.98));
+    border: 2px solid var(--color-secondary);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 900px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+}
+
+.tutorial-content h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 30px;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.tutorial-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.tutorial-section h3 {
+    color: var(--color-accent);
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+}
+
+.tutorial-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.tutorial-section li {
+    padding: 8px 0;
+    color: var(--color-light);
+    font-size: 1rem;
+}
+
+kbd {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-family: monospace;
+    font-weight: bold;
+    color: var(--color-secondary);
+}
+
+.tutorial-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 20px;
+}
+
+.tutorial-footer label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-gray);
+    cursor: pointer;
+}
+
+.tutorial-footer input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+</style>

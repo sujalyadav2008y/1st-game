@@ -1,0 +1,418 @@
+/* === RESET & BASE === */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --color-primary: #ff4655;
+    --color-secondary: #00d9ff;
+    --color-accent: #ffaa00;
+    --color-success: #00ff88;
+    --color-dark: #0a0e27;
+    --color-darker: #050815;
+    --color-light: #ffffff;
+    --color-gray: #8892b0;
+    --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    font-family: var(--font-main);
+    background: linear-gradient(135deg, var(--color-darker) 0%, var(--color-dark) 100%);
+    color: var(--color-light);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* === CANVAS === */
+#gameCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+}
+
+#gameCanvas.active {
+    display: block;
+}
+
+/* === SCREENS === */
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    background: linear-gradient(135deg, rgba(10, 14, 39, 0.95) 0%, rgba(5, 8, 21, 0.98) 100%);
+}
+
+.screen.active {
+    display: flex;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* === LOADING SCREEN === */
+.loading-content {
+    text-align: center;
+}
+
+.game-title {
+    font-size: 4rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 2rem;
+    letter-spacing: 0.2rem;
+    text-shadow: 0 0 30px rgba(255, 70, 85, 0.5);
+}
+
+.loading-bar {
+    width: 400px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 0 auto 1rem;
+}
+
+.loading-progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+    transition: width 0.3s ease;
+    box-shadow: 0 0 20px var(--color-secondary);
+}
+
+#loadingText {
+    color: var(--color-gray);
+    font-size: 1rem;
+}
+
+/* === BUTTONS === */
+.btn-primary,
+.btn-secondary,
+.btn-back {
+    padding: 15px 40px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--color-primary), #d63447);
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 70, 85, 0.4);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 70, 85, 0.6);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 2px solid var(--color-secondary);
+}
+
+.btn-secondary:hover {
+    background: var(--color-secondary);
+    color: var(--color-dark);
+}
+
+.btn-back {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--color-gray);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-back:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+/* === INPUT FIELDS === */
+input[type="text"],
+input[type="password"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 15px;
+    margin: 10px 0;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: white;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--color-secondary);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* === IN-GAME HUD === */
+#gameHUD {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 100;
+}
+
+#gameHUD * {
+    pointer-events: auto;
+}
+
+/* Crosshair */
+.crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.crosshair-dot {
+    width: 4px;
+    height: 4px;
+    background: var(--color-success);
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px var(--color-success);
+}
+
+.crosshair-line {
+    position: absolute;
+    background: var(--color-success);
+    box-shadow: 0 0 5px var(--color-success);
+}
+
+.crosshair-line.top,
+.crosshair-line.bottom {
+    width: 2px;
+    height: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.crosshair-line.top { top: -15px; }
+.crosshair-line.bottom { bottom: -15px; }
+
+.crosshair-line.left,
+.crosshair-line.right {
+    width: 10px;
+    height: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.crosshair-line.left { left: -15px; }
+.crosshair-line.right { right: -15px; }
+
+/* Bottom HUD */
+.bottom-hud {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 40px;
+    align-items: center;
+}
+
+.health-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.health-bar {
+    width: 200px;
+    height: 20px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 2px solid var(--color-primary);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.health-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+    transition: width 0.3s ease;
+}
+
+.health-text {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.weapon-display {
+    text-align: center;
+}
+
+.weapon-name {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--color-accent);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.ammo-count {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* Kill Feed */
+.kill-feed {
+    position: absolute;
+    top: 100px;
+    right: 20px;
+    width: 300px;
+}
+
+.kill-item {
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px;
+    margin-bottom: 5px;
+    border-left: 3px solid var(--color-primary);
+    border-radius: 4px;
+    font-size: 0.9rem;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Minimap */
+.minimap {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 150px;
+    height: 150px;
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid var(--color-secondary);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#minimapCanvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* Scoreboard */
+.scoreboard {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.9);
+    padding: 30px;
+    border-radius: 10px;
+    border: 2px solid var(--color-secondary);
+    min-width: 400px;
+}
+
+.scoreboard table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.scoreboard th,
+.scoreboard td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.scoreboard th {
+    color: var(--color-secondary);
+    font-weight: bold;
+}
+
+/* Escape Menu */
+.escape-menu {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.95);
+    padding: 40px;
+    border-radius: 15px;
+    border: 2px solid var(--color-primary);
+    text-align: center;
+    min-width: 300px;
+}
+
+.escape-menu h2 {
+    margin-bottom: 30px;
+    color: var(--color-primary);
+}
+
+.escape-menu .menu-btn {
+    width: 100%;
+    margin: 10px 0;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+    .game-title {
+        font-size: 2.5rem;
+    }
+    
+    .loading-bar {
+        width: 300px;
+    }
+    
+    .bottom-hud {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .health-bar {
+        width: 150px;
+    }
+}

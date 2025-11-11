@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project V-Lite - Online FPS</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/menu.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="screen active">
+        <div class="loading-content">
+            <h1 class="game-title">PROJECT V-LITE</h1>
+            <div class="loading-bar">
+                <div class="loading-progress" id="loadingProgress"></div>
+            </div>
+            <p id="loadingText">Initializing...</p>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen">
+        <div class="login-container">
+            <h1 class="game-title">PROJECT V-LITE</h1>
+            <p class="subtitle">Competitive Browser FPS</p>
+            <input type="text" id="playerName" placeholder="Enter Your Name" maxlength="16">
+            <button id="loginBtn" class="btn-primary">PLAY NOW</button>
+            <p class="version">v1.0.0 Alpha</p>
+        </div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="mainMenu" class="screen">
+        <div class="menu-container">
+            <!-- Player Info Card -->
+            <div class="player-card">
+                <div class="player-info">
+                    <h2 id="playerDisplayName">Player</h2>
+                    <div class="rank-display">
+                        <span class="rank-icon" id="rankIcon">🥉</span>
+                        <span class="rank-text" id="rankText">Bronze I</span>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat">
+                            <span class="stat-label">XP</span>
+                            <span class="stat-value" id="playerXP">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">RP</span>
+                            <span class="stat-value" id="playerRP">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Wins</span>
+                            <span class="stat-value" id="playerWins">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">K/D</span>
+                            <span class="stat-value" id="playerKD">0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Buttons -->
+            <div class="menu-buttons">
+                <button class="menu-btn ranked-btn" id="playRankedBtn">
+                    <span class="btn-icon">⚔️</span>
+                    <span class="btn-label">RANKED</span>
+                </button>
+                <button class="menu-btn casual-btn" id="playUnrankedBtn">
+                    <span class="btn-icon">🎮</span>
+                    <span class="btn-label">UNRANKED</span>
+                </button>
+                <button class="menu-btn deathmatch-btn" id="playDeathmatchBtn">
+                    <span class="btn-icon">💥</span>
+                    <span class="btn-label">DEATHMATCH</span>
+                </button>
+                <button class="menu-btn custom-btn" id="customGameBtn">
+                    <span class="btn-icon">🔧</span>
+                    <span class="btn-label">CUSTOM GAME</span>
+                </button>
+                <button class="menu-btn loadout-btn" id="loadoutBtn">
+                    <span class="btn-icon">🔫</span>
+                    <span class="btn-label">LOADOUT</span>
+                </button>
+                <button class="menu-btn leaderboard-btn" id="leaderboardBtn">
+                    <span class="btn-icon">🏆</span>
+                    <span class="btn-label">LEADERBOARD</span>
+                </button>
+                <button class="menu-btn settings-btn" id="settingsBtn">
+                    <span class="btn-icon">⚙️</span>
+                    <span class="btn-label">SETTINGS</span>
+                </button>
+            </div>
+
+            <!-- Online Players Count -->
+            <div class="online-count">
+                <span class="pulse-dot"></span>
+                <span id="onlineCount">0</span> Players Online
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Game Menu -->
+    <div id="customGameMenu" class="screen">
+        <div class="custom-container">
+            <h2>CUSTOM GAME</h2>
+            <div class="custom-options">
+                <button class="btn-secondary" id="createRoomBtn">CREATE ROOM</button>
+                <button class="btn-secondary" id="joinRoomBtn">JOIN ROOM</button>
+            </div>
+            <div id="roomCreation" class="room-form hidden">
+                <input type="text" id="roomName" placeholder="Room Name" maxlength="20">
+                <input type="password" id="roomPassword" placeholder="Password (optional)" maxlength="16">
+                <select id="roomMap">
+                    <option value="neon_arena">Neon Arena</option>
+                    <option value="sunset_port">Sunset Port</option>
+                    <option value="crimson_valley">Crimson Valley</option>
+                </select>
+                <input type="number" id="maxPlayers" min="2" max="16" value="8" placeholder="Max Players">
+                <button class="btn-primary" id="confirmCreateBtn">CREATE</button>
+            </div>
+            <div id="roomJoin" class="room-form hidden">
+                <input type="text" id="joinRoomCode" placeholder="Enter Room Code" maxlength="6">
+                <input type="password" id="joinRoomPassword" placeholder="Password (if required)">
+                <button class="btn-primary" id="confirmJoinBtn">JOIN</button>
+            </div>
+            <button class="btn-back" id="backFromCustomBtn">← BACK</button>
+        </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div id="leaderboardScreen" class="screen">
+        <div class="leaderboard-container">
+            <h2>🏆 GLOBAL LEADERBOARD</h2>
+            <div class="leaderboard-filters">
+                <button class="filter-btn active" data-filter="rp">RANKED</button>
+                <button class="filter-btn" data-filter="wins">WINS</button>
+                <button class="filter-btn" data-filter="kd">K/D RATIO</button>
+            </div>
+            <div class="leaderboard-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Player</th>
+                            <th>Rank</th>
+                            <th>RP</th>
+                            <th>Wins</th>
+                            <th>K/D</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn-back" id="backFromLeaderboardBtn">← BACK</button>
+        </div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settingsScreen" class="screen">
+        <div class="settings-container">
+            <h2>⚙️ SETTINGS</h2>
+            
+            <div class="settings-sections">
+                <!-- Audio Settings -->
+                <div class="settings-section">
+                    <h3>🔊 AUDIO</h3>
+                    <div class="setting-item">
+                        <label>Master Volume</label>
+                        <input type="range" id="masterVolumeSlider" min="0" max="100" value="70">
+                        <span id="masterVolumeValue">70%</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Sound Effects</label>
+                        <input type="range" id="sfxVolumeSlider" min="0" max="100" value="80">
+                        <span id="sfxVolumeValue">80%</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Music</label>
+                        <input type="range" id="musicVolumeSlider" min="0" max="100" value="30">
+                        <span id="musicVolumeValue">30%</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Enable Audio</label>
+                        <input type="checkbox" id="audioToggle" checked>
+                    </div>
+                </div>
+
+                <!-- Graphics Settings -->
+                <div class="settings-section">
+                    <h3>🎨 GRAPHICS</h3>
+                    <div class="setting-item">
+                        <label>Graphics Quality</label>
+                        <select id="graphicsQuality">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>FOV</label>
+                        <input type="range" id="fovSlider" min="60" max="90" value="75">
+                        <span id="fovValue">75°</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Show FPS</label>
+                        <input type="checkbox" id="showFpsToggle">
+                    </div>
+                </div>
+
+                <!-- Controls Settings -->
+                <div class="settings-section">
+                    <h3>🎮 CONTROLS</h3>
+                    <div class="setting-item">
+                        <label>Mouse Sensitivity</label>
+                        <input type="range" id="sensitivitySlider" min="1" max="10" value="5">
+                        <span id="sensitivityValue">5</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Invert Y-Axis</label>
+                        <input type="checkbox" id="invertYToggle">
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-buttons">
+                <button class="btn-secondary" id="resetSettingsBtn">RESET TO DEFAULT</button>
+                <button class="btn-primary" id="saveSettingsBtn">SAVE & CLOSE</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- In-Game HUD -->
+    <div id="gameHUD" class="hidden">
+        <!-- Crosshair -->
+        <div class="crosshair">
+            <div class="crosshair-dot"></div>
+            <div class="crosshair-line top"></div>
+            <div class="crosshair-line bottom"></div>
+            <div class="crosshair-line left"></div>
+            <div class="crosshair-line right"></div>
+        </div>
+
+        <!-- Health & Ammo -->
+        <div class="bottom-hud">
+            <div class="health-display">
+                <div class="health-bar">
+                    <div class="health-fill" id="healthFill"></div>
+                </div>
+                <span class="health-text" id="healthText">100</span>
+            </div>
+            <div class="weapon-display">
+                <span class="weapon-name" id="weaponName">V-RIFLE</span>
+                <span class="ammo-count" id="ammoCount">30 / 120</span>
+            </div>
+        </div>
+
+        <!-- Kill Feed -->
+        <div class="kill-feed" id="killFeed"></div>
+
+        <!-- Scoreboard (Tab) -->
+        <div class="scoreboard hidden" id="scoreboard">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Player</th>
+                        <th>K</th>
+                        <th>D</th>
+                        <th>Score</th>
+                    </tr>
+                </thead>
+                <tbody id="scoreboardBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Minimap -->
+        <div class="minimap" id="minimap">
+            <canvas id="minimapCanvas" width="150" height="150"></canvas>
+        </div>
+
+        <!-- Escape Menu -->
+        <div class="escape-menu hidden" id="escapeMenu">
+            <h2>PAUSED</h2>
+            <button class="menu-btn" id="resumeBtn">RESUME</button>
+            <button class="menu-btn" id="settingsInGameBtn">SETTINGS</button>
+            <button class="menu-btn" id="leaveGameBtn">LEAVE GAME</button>
+        </div>
+
+        <!-- Tutorial Overlay -->
+        <div class="tutorial-overlay hidden" id="tutorialOverlay">
+            <div class="tutorial-content">
+                <h2>🎮 HOW TO PLAY</h2>
+                <div class="tutorial-grid">
+                    <div class="tutorial-section">
+                        <h3>🎯 MOVEMENT</h3>
+                        <ul>
+                            <li><kbd>W A S D</kbd> - Move</li>
+                            <li><kbd>SPACE</kbd> - Jump</li>
+                            <li><kbd>SHIFT</kbd> - Sprint</li>
+                            <li><kbd>CTRL</kbd> - Crouch</li>
+                            <li><kbd>MOUSE</kbd> - Look around</li>
+                        </ul>
+                    </div>
+                    <div class="tutorial-section">
+                        <h3>🔫 COMBAT</h3>
+                        <ul>
+                            <li><kbd>LEFT CLICK</kbd> - Shoot</li>
+                            <li><kbd>RIGHT CLICK</kbd> - Aim (ADS)</li>
+                            <li><kbd>R</kbd> - Reload</li>
+                            <li><kbd>1-5</kbd> - Switch weapons</li>
+                        </ul>
+                    </div>
+                    <div class="tutorial-section">
+                        <h3>📊 INTERFACE</h3>
+                        <ul>
+                            <li><kbd>TAB</kbd> - Scoreboard (hold)</li>
+                            <li><kbd>ESC</kbd> - Pause menu</li>
+                            <li>Health bar bottom left</li>
+                            <li>Ammo counter bottom right</li>
+                            <li>Minimap top left</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="tutorial-footer">
+                    <label>
+                        <input type="checkbox" id="dontShowAgain"> Don't show this again
+                    </label>
+                    <button class="btn-primary" id="closeTutorialBtn">START PLAYING!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Scripts -->
+    <!-- External libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    
+    <!-- Game scripts IN THIS ORDER -->
+    <script src="js/constants.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/weapons.js"></script>
+    <script src="js/powerups.js"></script>
+    <script src="js/network.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const tutorialOverlay = document.getElementById("tutorialOverlay");
+        const closeTutorialBtn = document.getElementById("closeTutorialBtn");
+        const dontShowAgain = document.getElementById("dontShowAgain");
+
+        // Check if tutorial should be shown
+        const hideTutorial = localStorage.getItem("hideTutorial");
+        if (!hideTutorial) tutorialOverlay.classList.remove("hidden");
+
+        // Handle close button
+        closeTutorialBtn.addEventListener("click", () => {
+            if (dontShowAgain.checked) {
+                localStorage.setItem("hideTutorial", "true");
+            }
+            tutorialOverlay.classList.add("hidden");
+        });
+    });
+    </script>
+
+    <style>
+    :root {
+        --color-primary: #ff4655;
+        --color-secondary: #00d9ff;
+        --color-accent: #ffd700;
+        --color-dark: #0a0e27;
+        --color-light: #e8ecf1;
+        --color-gray: #8a8fa8;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #0a0e27 0%, #050815 100%);
+        color: var(--color-light);
+        overflow: hidden;
+    }
+
+    .screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+    }
+
+    .screen.active {
+        display: flex;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    .btn-primary, .btn-secondary, .btn-back {
+        padding: 15px 40px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--color-primary), #ff6b7a);
+        color: white;
+        box-shadow: 0 5px 20px rgba(255, 70, 85, 0.4);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(255, 70, 85, 0.6);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-3px);
+    }
+
+    .btn-back {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--color-secondary);
+        border: 1px solid var(--color-secondary);
+    }
+
+    .btn-back:hover {
+        background: rgba(0, 217, 255, 0.1);
+    }
+
+    .tutorial-overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.95);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .tutorial-content {
+        background: linear-gradient(135deg, rgba(10,14,39,0.98), rgba(5,8,21,0.98));
+        border: 2px solid var(--color-secondary);
+        border-radius: 20px;
+        padding: 40px;
+        max-width: 900px;
+        width: 90%;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    }
+
+    .tutorial-content h2 {
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 30px;
+        background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .tutorial-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .tutorial-section h3 {
+        color: var(--color-accent);
+        margin-bottom: 15px;
+        font-size: 1.3rem;
+    }
+
+    .tutorial-section ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .tutorial-section li {
+        padding: 8px 0;
+        color: var(--color-light);
+        font-size: 1rem;
+    }
+
+    kbd {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 4px;
+        padding: 4px 8px;
+        font-family: monospace;
+        font-weight: bold;
+        color: var(--color-secondary);
+    }
+
+    .tutorial-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        padding-top: 20px;
+    }
+
+    .tutorial-footer label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--color-gray);
+        cursor: pointer;
+    }
+
+    .tutorial-footer input[type="checkbox"] {
+        width: 20px; height: 20px; cursor: pointer;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; } to { opacity: 1; }
+    }
+
+    /* Settings Screen Styles */
+    .settings-container {
+        width: 90%;
+        max-width: 1000px;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 40px;
+        border-radius: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    .settings-container h2 {
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 30px;
+        background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .settings-sections {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .settings-section {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .settings-section h3 {
+        color: var(--color-accent);
+        margin-bottom: 20px;
+        font-size: 1.3rem;
+    }
+
+    .setting-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        gap: 15px;
+    }
+
+    .setting-item label {
+        color: white;
+        font-size: 1rem;
+        min-width: 150px;
+    }
+
+    .setting-item input[type="range"] {
+        flex: 1;
+        cursor: pointer;
+    }
+
+    .setting-item input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+    }
+
+    .setting-item select {
+        flex: 1;
+        max-width: 200px;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 8px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .setting-item span {
+        color: var(--color-secondary);
+        font-weight: bold;
+        min-width: 50px;
+        text-align: right;
+    }
+
+    .settings-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .settings-sections {
+            grid-template-columns: 1fr;
+        }
+        
+        .settings-buttons {
+            flex-direction: column;
+        }
+    }
+    </style>
+</body>
+</html>
